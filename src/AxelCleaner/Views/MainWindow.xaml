@@ -1,0 +1,198 @@
+<Window x:Class="AxelCleaner.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        xmlns:views="clr-namespace:AxelCleaner.Views"
+        xmlns:vm="clr-namespace:AxelCleaner.ViewModels"
+        Title="Axel Cleaner" Height="880" Width="1400" MinHeight="680" MinWidth="1120"
+        WindowStartupLocation="CenterScreen" WindowStyle="None"
+        Background="#06090F" FontFamily="{StaticResource UiFontText}"
+        UseLayoutRounding="True" TextOptions.TextRenderingMode="ClearType">
+
+    <WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="6"
+                            GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Window.DataContext>
+        <vm:MainViewModel />
+    </Window.DataContext>
+
+    <Grid>
+        <!-- ── background artwork ─────────────────────────────── -->
+        <Image Source="/Assets/background.jpg" Stretch="UniformToFill"
+               RenderOptions.BitmapScalingMode="HighQuality" CacheMode="BitmapCache" Opacity="0.72">
+            <Image.Effect>
+                <BlurEffect Radius="72" KernelType="Gaussian" RenderingBias="Performance" />
+            </Image.Effect>
+        </Image>
+
+        <!-- scrim: the artwork stays as a glow behind the glass, never as a wash -->
+        <Rectangle Fill="#D9060911" />
+        <Rectangle>
+            <Rectangle.Fill>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0.8,1">
+                    <GradientStop Color="#8C0A1424" Offset="0" />
+                    <GradientStop Color="#4D07101E" Offset="0.5" />
+                    <GradientStop Color="#B303060C" Offset="1" />
+                </LinearGradientBrush>
+            </Rectangle.Fill>
+        </Rectangle>
+
+        <!-- vignette -->
+        <Rectangle>
+            <Rectangle.Fill>
+                <RadialGradientBrush Center="0.5,0.42" GradientOrigin="0.5,0.42"
+                                     RadiusX="0.78" RadiusY="0.9">
+                    <GradientStop Color="#00000000" Offset="0.35" />
+                    <GradientStop Color="#66000000" Offset="1" />
+                </RadialGradientBrush>
+            </Rectangle.Fill>
+        </Rectangle>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="54" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- ── title bar ──────────────────────────────────── -->
+            <Grid Grid.Row="0" Background="Transparent" MouseLeftButtonDown="OnTitleBarDrag">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="22,0,0,0">
+                    <Border Width="26" Height="26" CornerRadius="8" Background="{StaticResource AccentGradient}" />
+                    <TextBlock Text="AXEL CLEANER" Margin="12,0,0,0" VerticalAlignment="Center"
+                               FontFamily="{StaticResource UiFont}" FontSize="13" FontWeight="SemiBold"
+                               Foreground="{StaticResource TextPrimary}" />
+                    <Border Style="{StaticResource Chip}" Margin="12,0,0,0">
+                        <TextBlock Style="{StaticResource ChipText}"
+                                   Text="{Binding Dashboard.ElevationText}" />
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,8,0"
+                            VerticalAlignment="Center">
+                    <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="OnMinimize"
+                            ToolTip="Свернуть" />
+                    <Button Style="{StaticResource CaptionButton}" Content="&#xE922;" Click="OnMaximize"
+                            ToolTip="Развернуть" />
+                    <Button Style="{StaticResource CloseButton}" Content="&#xE8BB;" Click="OnClose"
+                            ToolTip="Закрыть" />
+                </StackPanel>
+            </Grid>
+
+            <!-- ── body ───────────────────────────────────────── -->
+            <Grid Grid.Row="1" Margin="16,0,16,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="250" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- sidebar -->
+                <Border Grid.Column="0" Style="{StaticResource GlassCard}" Padding="14,20"
+                        CornerRadius="22">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- portrait card: the artwork, unblurred -->
+                        <Border Grid.Row="0" Height="206" CornerRadius="18" Margin="4,0,4,18"
+                                ClipToBounds="True" BorderBrush="{StaticResource GlassStroke}" BorderThickness="1">
+                            <Grid>
+                                <Image Source="/Assets/background.jpg" Stretch="UniformToFill"
+                                       VerticalAlignment="Top"
+                                       RenderOptions.BitmapScalingMode="HighQuality" />
+                                <Rectangle>
+                                    <Rectangle.Fill>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#00000000" Offset="0.35" />
+                                            <GradientStop Color="#CC050912" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Rectangle.Fill>
+                                </Rectangle>
+                                <TextBlock Text="максимальная очистка Windows"
+                                           VerticalAlignment="Bottom" Margin="12,0,12,10"
+                                           Style="{StaticResource CaptionText}" FontSize="10.5"
+                                           Foreground="#CCFFFFFF" />
+                            </Grid>
+                        </Border>
+
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <TextBlock Text="ОБЗОР" Style="{StaticResource SectionLabel}" Margin="16,0,0,6" />
+                                <RadioButton Style="{StaticResource NavItem}" Tag="&#xE80F;" Content="Панель"
+                                             CommandParameter="0" IsChecked="True" Checked="OnNav" />
+                                <RadioButton Style="{StaticResource NavItem}" Tag="&#xE74D;" Content="Очистка диска"
+                                             CommandParameter="1" Checked="OnNav" />
+                                <RadioButton Style="{StaticResource NavItem}" Tag="&#xE71D;" Content="Реестр"
+                                             CommandParameter="2" Checked="OnNav" />
+
+                                <TextBlock Text="ФОНОВАЯ НАГРУЗКА" Style="{StaticResource SectionLabel}"
+                                           Margin="16,18,0,6" />
+                                <RadioButton Style="{StaticResource NavItem}" Tag="&#xE7B5;" Content="Автозагрузка"
+                                             CommandParameter="3" Checked="OnNav" />
+                                <RadioButton Style="{StaticResource NavItem}" Tag="&#xE9D9;" Content="Службы"
+                                             CommandParameter="4" Checked="OnNav" />
+                                <RadioButton Style="{StaticResource NavItem}" Tag="&#xE823;" Content="Планировщик"
+                                             CommandParameter="5" Checked="OnNav" />
+                                <RadioButton Style="{StaticResource NavItem}" Tag="&#xE713;" Content="Настройки системы"
+                                             CommandParameter="6" Checked="OnNav" />
+
+                                <TextBlock Text="БЕЗОПАСНОСТЬ" Style="{StaticResource SectionLabel}"
+                                           Margin="16,18,0,6" />
+                                <RadioButton Style="{StaticResource NavItem}" Tag="&#xE777;" Content="Резервные копии"
+                                             CommandParameter="7" Checked="OnNav" />
+                                <RadioButton Style="{StaticResource NavItem}" Tag="&#xE9F5;" Content="Журнал"
+                                             CommandParameter="8" Checked="OnNav" />
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!-- live meters -->
+                        <StackPanel Grid.Row="2" Margin="6,16,6,0">
+                            <Grid Margin="0,0,0,10">
+                                <TextBlock Text="Процессор" Style="{StaticResource CaptionText}" />
+                                <TextBlock Text="{Binding Dashboard.CpuText}" HorizontalAlignment="Right"
+                                           Style="{StaticResource CaptionText}" Foreground="{StaticResource Accent}" />
+                            </Grid>
+                            <ProgressBar Style="{StaticResource GlassProgress}" Height="4"
+                                         Minimum="0" Maximum="100" Value="{Binding Dashboard.CpuLoad, Mode=OneWay}" />
+
+                            <Grid Margin="0,14,0,10">
+                                <TextBlock Text="Память" Style="{StaticResource CaptionText}" />
+                                <TextBlock Text="{Binding Dashboard.MemoryPercentText}" HorizontalAlignment="Right"
+                                           Style="{StaticResource CaptionText}" Foreground="{StaticResource Accent}" />
+                            </Grid>
+                            <ProgressBar Style="{StaticResource GlassProgress}" Height="4"
+                                         Minimum="0" Maximum="100" Value="{Binding Dashboard.MemoryLoad, Mode=OneWay}" />
+
+                            <TextBlock Text="{Binding Dashboard.MemoryText}" Margin="0,8,0,0"
+                                       Style="{StaticResource CaptionText}" FontSize="10.5" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- content -->
+                <TabControl Grid.Column="1" Margin="16,0,0,0" SelectedIndex="{Binding SelectedPage}"
+                            Background="Transparent" BorderThickness="0">
+                    <TabControl.Template>
+                        <ControlTemplate TargetType="TabControl">
+                            <ContentPresenter ContentSource="SelectedContent" />
+                        </ControlTemplate>
+                    </TabControl.Template>
+
+                    <TabItem><views:DashboardView DataContext="{Binding Dashboard}" /></TabItem>
+                    <TabItem><views:CleanView DataContext="{Binding Clean}" /></TabItem>
+                    <TabItem><views:RegistryView DataContext="{Binding Registry}" /></TabItem>
+                    <TabItem><views:StartupView DataContext="{Binding Startup}" /></TabItem>
+                    <TabItem><views:ServicesView DataContext="{Binding Services}" /></TabItem>
+                    <TabItem><views:TasksView DataContext="{Binding Tasks}" /></TabItem>
+                    <TabItem><views:TweaksView DataContext="{Binding Tweaks}" /></TabItem>
+                    <TabItem><views:BackupView DataContext="{Binding Backups}" /></TabItem>
+                    <TabItem><views:LogView /></TabItem>
+                </TabControl>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

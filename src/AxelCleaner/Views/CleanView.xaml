@@ -1,0 +1,299 @@
+<UserControl x:Class="AxelCleaner.Views.CleanView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:cleaning="clr-namespace:AxelCleaner.Core.Cleaning"
+             xmlns:infra="clr-namespace:AxelCleaner.Core.Infrastructure"
+             xmlns:vm="clr-namespace:AxelCleaner.ViewModels">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- ── control bar ────────────────────────────────────── -->
+        <Border Grid.Row="0" Style="{StaticResource GlassCard}" Padding="26,22">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Очистка диска" Style="{StaticResource DisplayText}" />
+                        <TextBlock Text="{Binding Status}" Margin="0,8,0,0" Style="{StaticResource BodyText}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <StackPanel Margin="0,0,22,0" VerticalAlignment="Center"
+                                    Visibility="{Binding FoundBytes, Converter={StaticResource PositiveToVis}}">
+                            <TextBlock Text="{Binding SelectedText}" HorizontalAlignment="Right"
+                                       Style="{StaticResource DisplayText}" FontSize="30"
+                                       Foreground="{StaticResource Accent}" />
+                            <TextBlock Text="выбрано к удалению" HorizontalAlignment="Right"
+                                       Style="{StaticResource CaptionText}" />
+                        </StackPanel>
+
+                        <Button Content="Сканировать" Style="{StaticResource GlassButton}" Padding="22,13"
+                                Command="{Binding ScanCommand}" />
+                        <Button Content="Очистить" Style="{StaticResource AccentButton}" Margin="10,0,0,0"
+                                Padding="26,13" Command="{Binding CleanCommand}" />
+                        <Button Content="Стоп" Style="{StaticResource DangerButton}" Margin="10,0,0,0"
+                                Padding="18,13" Command="{Binding CancelCommand}"
+                                Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                    </StackPanel>
+                </Grid>
+
+                <ProgressBar Grid.Row="1" Style="{StaticResource GlassProgress}" Margin="0,18,0,0"
+                             Minimum="0" Maximum="100" Value="{Binding Progress, Mode=OneWay}"
+                             Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+
+                <!-- result banner: keeps the outcome on screen after the dialog closes -->
+                <Border Grid.Row="1" Margin="0,18,0,0" Padding="14,10" CornerRadius="12"
+                        Background="#1AB4EE5B" BorderBrush="#40B4EE5B" BorderThickness="1"
+                        Visibility="{Binding LastReport, Converter={StaticResource TextToVis}}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE930;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                   FontSize="13" Foreground="{StaticResource Accent}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding LastReport}" Margin="10,0,0,0" VerticalAlignment="Center"
+                                   FontSize="12.5" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <!-- selection helpers -->
+                <Grid Grid.Row="2" Margin="0,18,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Только безопасное" Style="{StaticResource GhostButton}"
+                                Command="{Binding SelectSafeCommand}" />
+                        <Button Content="Рекомендуемое" Style="{StaticResource GhostButton}" Margin="8,0,0,0"
+                                Command="{Binding SelectRecommendedCommand}" />
+                        <Button Content="Всё" Style="{StaticResource GhostButton}" Margin="8,0,0,0"
+                                Command="{Binding SelectAllCommand}" />
+                        <Button Content="Снять выбор" Style="{StaticResource GhostButton}" Margin="8,0,0,0"
+                                Command="{Binding SelectNoneCommand}" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <CheckBox Style="{StaticResource GlassCheck}" Content="Карантин вместо удаления"
+                                  IsChecked="{Binding UseQuarantine}"
+                                  ToolTip="Файлы из необратимых категорий перемещаются в карантин на 14 дней, чтобы их можно было вернуть. Внимание: перемещённые файлы продолжают занимать место на диске до истечения срока — освободить его сразу можно в разделе «Резервные копии»." />
+                        <CheckBox Style="{StaticResource GlassCheck}" Content="Затирать содержимое"
+                                  Margin="22,0,0,0" IsChecked="{Binding ShredFiles}"
+                                  ToolTip="Перезаписывает файлы случайными данными перед удалением. Медленнее; имеет смысл только на HDD" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- ── categories ─────────────────────────────────────── -->
+        <ScrollViewer Grid.Row="1" Margin="0,16,0,0" VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
+            <ItemsControl ItemsSource="{Binding Groups}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:CleanGroup}">
+                        <Border Style="{StaticResource GlassCard}" Margin="0,0,0,14" Padding="24,20">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Name}" Style="{StaticResource SectionLabel}"
+                                           FontSize="11.5" />
+
+                                <ItemsControl ItemsSource="{Binding Items}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type cleaning:CleanTarget}">
+                                            <Border Style="{StaticResource GlassCardFlat}" Margin="0,0,0,8" Padding="14,12">
+                                                <Border.ToolTip>
+                                                    <StackPanel MaxWidth="380">
+                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
+                                                                   Foreground="White" Margin="0,0,0,6" />
+                                                        <TextBlock Text="{Binding Description}" TextWrapping="Wrap"
+                                                                   Foreground="#CCFFFFFF" />
+                                                        <TextBlock Text="Что вы теряете:" Margin="0,10,0,2"
+                                                                   FontWeight="SemiBold" Foreground="#AAFFFFFF" />
+                                                        <TextBlock Text="{Binding Consequence}" TextWrapping="Wrap"
+                                                                   Foreground="#CCFFFFFF" />
+                                                    </StackPanel>
+                                                </Border.ToolTip>
+
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <CheckBox Grid.Column="0" Style="{StaticResource GlassCheck}"
+                                                              IsChecked="{Binding IsSelected}" VerticalAlignment="Center" />
+
+                                                    <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="{Binding Icon}"
+                                                                       FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                                       FontSize="12" Margin="0,0,8,0"
+                                                                       Foreground="{StaticResource TextTertiary}"
+                                                                       VerticalAlignment="Center" />
+                                                            <TextBlock Text="{Binding Name}" FontSize="13.5"
+                                                                       Foreground="{StaticResource TextPrimary}"
+                                                                       VerticalAlignment="Center" />
+                                                            <Border Style="{StaticResource Chip}" Margin="10,0,0,0">
+                                                                <TextBlock Text="{Binding RiskText}"
+                                                                           Style="{StaticResource ChipText}"
+                                                                           Foreground="{Binding Risk, Converter={StaticResource RiskBrush}}" />
+                                                            </Border>
+                                                        </StackPanel>
+                                                        <TextBlock Text="{Binding Description}" Margin="0,4,0,0"
+                                                                   Style="{StaticResource CaptionText}"
+                                                                   TextTrimming="CharacterEllipsis" MaxHeight="34" />
+                                                    </StackPanel>
+
+                                                    <StackPanel Grid.Column="2" VerticalAlignment="Center"
+                                                                HorizontalAlignment="Right" MaxWidth="320">
+                                                        <TextBlock Text="{Binding SizeText}" HorizontalAlignment="Right"
+                                                                   FontSize="14" FontWeight="SemiBold"
+                                                                   Foreground="{StaticResource TextPrimary}" />
+                                                        <TextBlock Text="{Binding StatusText}" HorizontalAlignment="Right"
+                                                                   TextAlignment="Right" TextWrapping="Wrap"
+                                                                   FontSize="10.5">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock" BasedOn="{StaticResource CaptionText}">
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding HasProblem}" Value="True">
+                                                                            <Setter Property="Foreground" Value="{StaticResource Gold}" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- ══════════════ cleaning overlay ═══════════════════════ -->
+        <Grid Grid.Row="0" Grid.RowSpan="2" Panel.ZIndex="100"
+              Visibility="{Binding IsCleaning, Converter={StaticResource BoolToVis}}">
+            <Rectangle Fill="#B3040710" />
+
+            <Border Style="{StaticResource GlassCard}" Padding="0" CornerRadius="26"
+                    Background="#D90A0F1A" MaxWidth="760" MaxHeight="640"
+                    VerticalAlignment="Center" HorizontalAlignment="Center">
+                <Grid Margin="38,34,38,30">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- ring + headline -->
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Grid Grid.Column="0" Width="164" Height="164">
+                            <Ellipse Width="148" Height="148" Stroke="#1FFFFFFF" StrokeThickness="8" />
+
+                            <!-- 2·π·74 / 8 ≈ 58.1 dash units for the full circle -->
+                            <Ellipse Width="148" Height="148" StrokeThickness="8"
+                                     Stroke="{StaticResource AccentGradient}"
+                                     StrokeDashCap="Round" RenderTransformOrigin="0.5,0.5"
+                                     StrokeDashArray="{Binding Progress, Converter={StaticResource ProgressToDash}, ConverterParameter=58.1}">
+                                <Ellipse.RenderTransform>
+                                    <RotateTransform Angle="-90" />
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <TextBlock Text="{Binding FreedSoFarText}" HorizontalAlignment="Center"
+                                           FontFamily="{StaticResource UiFont}" FontSize="27" FontWeight="Light"
+                                           Foreground="{StaticResource TextPrimary}" />
+                                <TextBlock Text="освобождено" HorizontalAlignment="Center" Margin="0,2,0,0"
+                                           Style="{StaticResource CaptionText}" FontSize="10.5" />
+                            </StackPanel>
+                        </Grid>
+
+                        <StackPanel Grid.Column="1" Margin="26,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Phase}" Style="{StaticResource DisplayText}" FontSize="30" />
+                            <TextBlock Text="{Binding CurrentCategory}" Margin="0,10,0,0"
+                                       FontSize="15" Foreground="{StaticResource Accent}"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding CurrentDetail}" Margin="0,6,0,0"
+                                       Style="{StaticResource CaptionText}"
+                                       FontFamily="{StaticResource MonoFont}" FontSize="10.5"
+                                       TextTrimming="CharacterEllipsis" Height="16" />
+                        </StackPanel>
+                    </Grid>
+
+                    <ProgressBar Grid.Row="1" Style="{StaticResource GlassProgress}" Margin="0,26,0,0"
+                                 Minimum="0" Maximum="100" Value="{Binding Progress, Mode=OneWay}" />
+
+                    <!-- counters -->
+                    <Grid Grid.Row="2" Margin="0,22,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="{Binding FilesDone}" Style="{StaticResource DisplayText}" FontSize="22" />
+                            <TextBlock Text="файлов удалено" Style="{StaticResource CaptionText}" FontSize="10.5" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="{Binding FilesBlocked}" Style="{StaticResource DisplayText}" FontSize="22"
+                                       Foreground="{StaticResource Gold}" />
+                            <TextBlock Text="занято программами" Style="{StaticResource CaptionText}" FontSize="10.5" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource DisplayText}" FontSize="22">
+                                <Run Text="{Binding Progress, Mode=OneWay, StringFormat={}{0:N0}}" /><Run Text="%" />
+                            </TextBlock>
+                            <TextBlock Text="категорий пройдено" Style="{StaticResource CaptionText}" FontSize="10.5" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- live log tail -->
+                    <Border Grid.Row="3" Margin="0,22,0,0" Background="#12FFFFFF"
+                            BorderBrush="{StaticResource GlassStrokeSoft}" BorderThickness="1"
+                            CornerRadius="14" Padding="14,12" MinHeight="120">
+                        <ScrollViewer x:Name="OverlayLog" VerticalScrollBarVisibility="Hidden">
+                            <ItemsControl ItemsSource="{Binding LogTail}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type infra:LogEntry}">
+                                        <TextBlock Text="{Binding Message}" Margin="0,1"
+                                                   FontFamily="{StaticResource MonoFont}" FontSize="11"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Foreground="{Binding Level, Converter={StaticResource LogBrush}}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Border>
+
+                    <Grid Grid.Row="4" Margin="0,20,0,0">
+                        <TextBlock VerticalAlignment="Center" Style="{StaticResource CaptionText}" MaxWidth="480"
+                                   HorizontalAlignment="Left"
+                                   Text="Занятые файлы будут удалены при следующей перезагрузке — можно ничего не закрывать." />
+                        <Button Content="Остановить" Style="{StaticResource DangerButton}" Padding="20,11"
+                                HorizontalAlignment="Right" Command="{Binding CancelCommand}" />
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

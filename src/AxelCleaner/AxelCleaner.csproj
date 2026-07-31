@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+
+    <AssemblyName>AxelCleaner</AssemblyName>
+    <RootNamespace>AxelCleaner</RootNamespace>
+    <Product>Axel Cleaner</Product>
+    <AssemblyTitle>Axel Cleaner</AssemblyTitle>
+    <Company>Axel</Company>
+    <Version>1.0.0</Version>
+
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+
+    <!-- No NuGet dependencies: everything ships in the Windows Desktop framework. -->
+    <RestorePackages>false</RestorePackages>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\background.jpg" />
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+
+</Project>

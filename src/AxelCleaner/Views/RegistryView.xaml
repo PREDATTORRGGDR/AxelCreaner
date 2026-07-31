@@ -1,0 +1,131 @@
+<UserControl x:Class="AxelCleaner.Views.RegistryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:cleaning="clr-namespace:AxelCleaner.Core.Cleaning">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Style="{StaticResource GlassCard}" Padding="26,22">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Реестр" Style="{StaticResource DisplayText}" />
+                        <TextBlock Text="{Binding Status}" Margin="0,8,0,0" Style="{StaticResource BodyText}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="Проверить" Style="{StaticResource GlassButton}" Padding="22,13"
+                                Command="{Binding ScanCommand}" />
+                        <Button Content="Исправить выбранное" Style="{StaticResource AccentButton}"
+                                Margin="10,0,0,0" Padding="22,13" Command="{Binding RepairCommand}" />
+                        <Button Content="Стоп" Style="{StaticResource DangerButton}" Margin="10,0,0,0"
+                                Padding="18,13" Command="{Binding CancelCommand}"
+                                Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                    </StackPanel>
+                </Grid>
+
+                <Grid Grid.Row="1" Margin="0,18,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Выбрать всё" Style="{StaticResource GhostButton}"
+                                Command="{Binding SelectAllCommand}" />
+                        <Button Content="Снять выбор" Style="{StaticResource GhostButton}" Margin="8,0,0,0"
+                                Command="{Binding SelectNoneCommand}" />
+                        <Button Content="Открыть папку копий" Style="{StaticResource GhostButton}" Margin="8,0,0,0"
+                                Command="{Binding OpenBackupsCommand}" />
+                    </StackPanel>
+
+                    <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center"
+                               Style="{StaticResource CaptionText}"
+                               Text="Перед изменением всегда создаётся .reg-файл для отката" />
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- results -->
+        <Grid Grid.Row="1" Margin="0,16,0,0">
+            <Border Style="{StaticResource GlassCard}" Padding="24,20">
+                <Grid>
+                    <!-- empty state -->
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="520">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IssueCount}" Value="0">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+
+                        <TextBlock Text="&#xE71D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                   FontSize="40" HorizontalAlignment="Center"
+                                   Foreground="{StaticResource TextTertiary}" />
+                        <TextBlock Text="Проверка реестра" Margin="0,18,0,0" HorizontalAlignment="Center"
+                                   Style="{StaticResource TitleText}" />
+                        <TextBlock Margin="0,10,0,0" TextAlignment="Center" Style="{StaticResource BodyText}"
+                                   Text="Здесь ищутся только проверяемые вещи: ссылки на несуществующие файлы, битые ассоциации типов файлов, записи автозагрузки без программ, COM-серверы без библиотек и правила брандмауэра для удалённых приложений. Записи, назначение которых неоднозначно, не трогаются." />
+                        <TextBlock Margin="0,14,0,0" TextAlignment="Center" Style="{StaticResource CaptionText}"
+                                   Text="Прироста скорости от этого не будет — это уборка, а не разгон." />
+                    </StackPanel>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                  Visibility="{Binding IssueCount, Converter={StaticResource PositiveToVis}}">
+                        <ItemsControl ItemsSource="{Binding Issues}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type cleaning:RegistryIssue}">
+                                    <Border Style="{StaticResource GlassCardFlat}" Margin="0,0,0,8" Padding="14,11">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <CheckBox Grid.Column="0" Style="{StaticResource GlassCheck}"
+                                                      IsChecked="{Binding IsSelected}" VerticalAlignment="Center" />
+
+                                            <StackPanel Grid.Column="1" Margin="12,0,12,0">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding KindText}" FontSize="13"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="{StaticResource TextPrimary}" />
+                                                    <Border Style="{StaticResource Chip}" Margin="10,0,0,0">
+                                                        <TextBlock Text="{Binding Reason}" Style="{StaticResource ChipText}" />
+                                                    </Border>
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding Detail}" Margin="0,4,0,0"
+                                                           Style="{StaticResource CaptionText}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+
+                                            <TextBlock Grid.Column="2" Text="{Binding Location}" MaxWidth="420"
+                                                       VerticalAlignment="Center" TextAlignment="Right"
+                                                       FontFamily="{StaticResource MonoFont}" FontSize="10.5"
+                                                       Foreground="{StaticResource TextTertiary}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
