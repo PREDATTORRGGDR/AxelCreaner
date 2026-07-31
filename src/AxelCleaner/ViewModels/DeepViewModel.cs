@@ -160,9 +160,31 @@ public sealed class DeepViewModel : ObservableObject
         if (Current is null) return;
 
         foreach (var c in (Current.Children ?? new List<FileNode>()).Take(300)) Entries.Add(c);
-        foreach (var f in DiskTree.LargestFiles(Current, 120)) BiggestFiles.Add(f);
-        foreach (var f in DiskTree.StaleFiles(Current, minDays: 365, minSize: 32L * 1024 * 1024, take: 120))
-            StaleFiles.Add(f);
+
+        // The tree is a snapshot taken at scan time. Anything removed since — by us, by
+        // another program, or by an uninstaller — would otherwise keep showing up in the
+        // actionable lists and refuse to disappear on refresh.
+        foreach (var f in DiskTree.LargestFiles(Current, 200))
+        {
+            if (BiggestFiles.Count >= 120) break;
+            if (StillOnDisk(f)) BiggestFiles.Add(f);
+        }
+
+        foreach (var f in DiskTree.StaleFiles(Current, minDays: 365, minSize: 32L * 1024 * 1024, take: 200))
+        {
+            if (StaleFiles.Count >= 120) break;
+            if (StillOnDisk(f)) StaleFiles.Add(f);
+        }
+    }
+
+    private static bool StillOnDisk(FileNode node)
+    {
+        try
+        {
+            var path = node.FullPath;
+            return node.IsDirectory ? Directory.Exists(path) : File.Exists(path);
+        }
+        catch { return false; }
     }
 
     private static void OpenInExplorer(FileNode? node)
@@ -218,9 +240,15 @@ public sealed class DeepViewModel : ObservableObject
             }
             else
             {
-                var parent = node.Parent;
-                parent?.Children?.Remove(node);
-                if (parent is not null) DiskTree.Rollup(_tree?.Root ?? parent);
+                // Only drop it from the tree once it is really gone. A file queued for
+                // deletion at reboot still occupies its bytes until then, and pretending
+                // otherwise would make the map lie about free space.
+                if (!StillOnDisk(node))
+                {
+                    var parent = node.Parent;
+                    parent?.Children?.Remove(node);
+                    if (parent is not null) DiskTree.Rollup(_tree?.Root ?? parent);
+                }
                 RefreshLists();
 
                 GlassDialog.Info("Удалено",

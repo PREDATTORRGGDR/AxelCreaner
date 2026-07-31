@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text.Json;
+using AxelCleaner.Core.Deep;
 using AxelCleaner.Core.Infrastructure;
 using Microsoft.Win32;
 
@@ -28,7 +29,9 @@ public static class BackupManager
     private static string IndexFile => Path.Combine(Paths.Backups, "index.json");
 
     // ── index ─────────────────────────────────────────────────────
-    public static List<BackupRecord> LoadIndex()
+
+    /// <summary>Everything the index file holds, including records whose files are gone.</summary>
+    private static List<BackupRecord> LoadIndexRaw()
     {
         try
         {
@@ -39,11 +42,14 @@ public static class BackupManager
         catch { return new List<BackupRecord>(); }
     }
 
+    /// <summary>Only the records that still have something behind them on disk.</summary>
+    public static List<BackupRecord> LoadIndex() => LoadIndexRaw().Where(Exists).ToList();
+
     private static void Append(BackupRecord record)
     {
         try
         {
-            var list = LoadIndex();
+            var list = LoadIndexRaw();
             list.Insert(0, record);
             File.WriteAllText(IndexFile, JsonSerializer.Serialize(list, Json));
         }
@@ -224,6 +230,14 @@ public static class BackupManager
             catch (Exception ex) { Log.Trace($"Восстановление {file} не удалось: {ex.Message}"); }
         }
 
+        // The session folder is now empty (or holds only what could not be moved back).
+        // Clear it out and drop the record, otherwise the entry lingers in the list forever.
+        if (!Directory.EnumerateFiles(sessionDir, "*", SearchOption.AllDirectories).Any())
+        {
+            ForceDelete.DeleteDirectory(sessionDir, allowReboot: false);
+            PruneIndex();
+        }
+
         Log.Good($"Восстановлено из карантина: {Humanize.Files(restored)}");
         return restored;
     }
@@ -243,38 +257,104 @@ public static class BackupManager
         return total;
     }
 
-    /// <summary>Empties the quarantine now, reclaiming the space it holds.</summary>
+    /// <summary>
+    /// Empties the quarantine now, reclaiming the space it holds.
+    ///
+    /// Plain <see cref="Directory.Delete(string,bool)"/> is not enough here. Quarantined
+    /// files keep their original attributes, so read-only and system flags block removal;
+    /// worse, the store mirrors the full original path underneath its own folder, which
+    /// pushes a lot of entries past the 260-character limit. Both are handled by
+    /// <see cref="ForceDelete"/>, which prefixes paths with \\?\ and clears attributes.
+    /// </summary>
     public static long PurgeQuarantineNow()
     {
         var before = QuarantineSize();
-        try
+        var failed = 0;
+
+        // Materialise first: deleting while the enumerator is live skips entries.
+        string[] dirs, looseFiles;
+        try { dirs = Directory.GetDirectories(Paths.Quarantine); } catch { dirs = Array.Empty<string>(); }
+        try { looseFiles = Directory.GetFiles(Paths.Quarantine); } catch { looseFiles = Array.Empty<string>(); }
+
+        foreach (var dir in dirs)
         {
-            foreach (var dir in Directory.EnumerateDirectories(Paths.Quarantine))
+            var outcome = ForceDelete.DeleteDirectory(dir, allowReboot: false);
+            if (outcome.Result != ForceResult.Deleted || Directory.Exists(dir))
             {
-                try { Directory.Delete(dir, recursive: true); }
-                catch (Exception ex) { Log.Trace($"Карантин {dir}: {ex.Message}"); }
+                failed++;
+                Log.Trace($"Карантин {Path.GetFileName(dir)}: {outcome.Detail}");
             }
         }
-        catch (Exception ex) { Log.Warn("Очистка карантина: " + ex.Message); }
+
+        // Stray files sitting directly in the store root were previously ignored entirely.
+        foreach (var file in looseFiles)
+        {
+            if (ForceDelete.DeleteFile(file, allowReboot: false).Result != ForceResult.Deleted) failed++;
+        }
+
+        PruneIndex();
 
         var freed = before - QuarantineSize();
-        Log.Good($"Карантин очищен, освобождено {Humanize.Bytes(freed)}.");
+
+        if (failed > 0)
+            Log.Warn($"Карантин очищен частично: освобождено {Humanize.Bytes(freed)}, " +
+                     $"не удалось удалить объектов: {failed}. Обычно это файлы, занятые работающей программой.");
+        else
+            Log.Good($"Карантин очищен, освобождено {Humanize.Bytes(freed)}.");
+
         return freed;
     }
+
+    /// <summary>
+    /// Drops index records whose file or folder is gone. Without this the list keeps
+    /// showing backups that were already deleted, and no amount of refreshing helps.
+    /// </summary>
+    public static int PruneIndex()
+    {
+        try
+        {
+            var list = LoadIndexRaw();
+            var alive = list.Where(Exists).ToList();
+            var removed = list.Count - alive.Count;
+
+            if (removed > 0)
+            {
+                File.WriteAllText(IndexFile, JsonSerializer.Serialize(alive, Json));
+                Log.Trace($"Из журнала резервных копий убрано мёртвых записей: {removed}.");
+            }
+
+            return removed;
+        }
+        catch (Exception ex)
+        {
+            Log.Trace("Чистка журнала резервных копий: " + ex.Message);
+            return 0;
+        }
+    }
+
+    /// <summary>Restore points live in the system, not on our disk — they always count as present.</summary>
+    private static bool Exists(BackupRecord r) =>
+        r.Kind == "restore-point" || File.Exists(r.Path) || Directory.Exists(r.Path);
 
     /// <summary>Deletes quarantine sessions older than the retention window.</summary>
     public static void PurgeQuarantine(int keepDays)
     {
         try
         {
-            foreach (var dir in Directory.EnumerateDirectories(Paths.Quarantine))
+            string[] dirs;
+            try { dirs = Directory.GetDirectories(Paths.Quarantine); } catch { return; }
+
+            foreach (var dir in dirs)
             {
                 if (Directory.GetCreationTime(dir) >= DateTime.Now.AddDays(-keepDays)) continue;
-                Directory.Delete(dir, recursive: true);
-                Log.Trace("Карантин очищен: " + Path.GetFileName(dir));
+
+                // Same reasoning as PurgeQuarantineNow: attributes and long paths.
+                ForceDelete.DeleteDirectory(dir, allowReboot: false);
+                Log.Trace("Карантин очищен по сроку: " + Path.GetFileName(dir));
             }
         }
         catch (Exception ex) { Log.Trace("Очистка карантина: " + ex.Message); }
+        finally { PruneIndex(); }
     }
 
     private static string Sanitize(string s)
