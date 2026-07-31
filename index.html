@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Axel Cleaner — максимальная очистка Windows</title>
-<meta name="description" content="Чистильщик Windows, а не оптимизатор. Освобождает десятки гигабайт, снимает фоновую нагрузку и честно показывает, сколько места освободилось на самом деле.">
-<meta property="og:title" content="Axel Cleaner — максимальная очистка Windows">
-<meta property="og:description" content="Один файл, 60 МБ, без установки. Windows 10/11 x64.">
+<title>Axel Cleaner — максимальный контроль файлов Windows</title>
+<meta name="description" content="Читает таблицу NTFS напрямую и показывает весь диск за секунды. Теневые копии, старые драйверы, диски WSL, остатки удалённых программ — место, которого не видит ни один клинер.">
+<meta property="og:title" content="Axel Cleaner — максимальный контроль файлов Windows">
+<meta property="og:description" content="Весь диск за секунды через таблицу NTFS. Один файл, 60 МБ, без установки.">
 <meta property="og:image" content="assets/dashboard.png">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.ico">
@@ -305,11 +305,11 @@ footer{border-top:1px solid var(--stroke);padding:44px 0 56px;margin-top:96px}
   <!-- ══ hero ══════════════════════════════════════════════ -->
   <div class="shell hero">
     <div class="hero-in">
-      <span class="eyebrow"><span class="dot"></span>ВЕРСИЯ 1.0 · БЕСПЛАТНО · БЕЗ РЕКЛАМЫ</span>
-      <h1>Очистите Windows<br><b>по-настоящему</b></h1>
+      <span class="eyebrow"><span class="dot"></span>ВЕРСИЯ 2.0 · БЕСПЛАТНО · БЕЗ РЕКЛАМЫ</span>
+      <h1>Максимальный<br><b>контроль файлов</b></h1>
       <p class="lead">
-        Чистильщик, а не «оптимизатор». Освобождает десятки гигабайт, снимает фоновую
-        нагрузку и честно показывает, сколько места освободилось на самом деле.
+        Читает таблицу NTFS напрямую и показывает весь диск целиком за секунды.
+        Сначала видно всё — потом можно удалить что угодно.
       </p>
       <div class="cta-row">
         <a class="btn btn-primary" href="https://github.com/PREDATTORRGGDR/AxelCreaner/releases/latest/download/AxelCleaner.exe">
@@ -333,108 +333,108 @@ footer{border-top:1px solid var(--stroke);padding:44px 0 56px;margin-top:96px}
 
   <!-- ══ accordion ═════════════════════════════════════════ -->
   <section id="clean" class="shell rv">
-    <span class="tag">28 КАТЕГОРИЙ ОЧИСТКИ</span>
-    <h2>Там, где <b>реально лежат гигабайты</b></h2>
+    <span class="tag">СЛЕПЫЕ ЗОНЫ</span>
+    <h2>Место, которого <b>не видит никто</b></h2>
     <p class="sub">
-      Первые четыре пункта не чистит ни CCleaner, ни BleachBit — а именно там основной объём.
-      У каждой категории написано, что вы теряете, а не абстрактное «безопасно».
+      Обычный клинер обходит заранее прописанный список папок: что не попало в список —
+      для него не существует. Вот что при этом остаётся невидимым.
     </p>
 
     <div class="acc">
 
       <div class="item">
         <div class="item-head">
-          <h3>Сжатие хранилища компонентов WinSxS</h3>
-          <span class="pill hot">3–10 ГБ</span>
+          <h3>Теневые копии тома</h3>
+          <span class="pill hot">10–50 ГБ</span>
           <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </div>
         <div class="item-body"><div>
-          <p>Через <code>DISM /StartComponentCleanup /ResetBase</code> удаляются заменённые версии системных компонентов. Самая крупная разовая экономия на системном диске.</p>
-          <div class="loss"><b>Что вы теряете:</b> установленные обновления станет нельзя удалить. Операция идёт 5–20 минут, окно остаётся отзывчивым.</div>
+          <p>Снимки System Restore и «Предыдущих версий». Не видны в проводнике и не входят ни в один подсчёт занятого места — свойства диска о них просто молчат.</p>
+          <div class="loss"><b>Что вы теряете:</b> все точки восстановления. Защита системы продолжит работать и создаст новые.</div>
         </div></div>
       </div>
 
       <div class="item">
         <div class="item-head">
-          <h3>Предыдущая установка Windows</h3>
-          <span class="pill hot">15–30 ГБ</span>
+          <h3>Устаревшие версии драйверов</h3>
+          <span class="pill hot">5–15 ГБ</span>
           <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </div>
         <div class="item-body"><div>
-          <p><code>Windows.old</code>, <code>$WINDOWS.~BT</code>, <code>$WINDOWS.~WS</code> — остатки обновления версии системы, которые никто не удаляет годами.</p>
-          <div class="loss"><b>Что вы теряете:</b> откат к предыдущей сборке Windows станет невозможен. Перед удалением создаётся точка восстановления.</div>
+          <p>DriverStore хранит каждую когда-либо установленную версию драйвера. После десятка обновлений видеокарты там оседают гигабайты, которые никогда не понадобятся. Разбирается через <code>pnputil</code>: остаётся только актуальная версия каждого пакета.</p>
+          <div class="loss"><b>Что вы теряете:</b> откат драйвера на предыдущую версию. Действующие драйверы не трогаются — те, что заняты устройством, система отдать откажется.</div>
         </div></div>
       </div>
 
       <div class="item">
         <div class="item-head">
-          <h3>Файл гибернации</h3>
-          <span class="pill warn">= объёму ОЗУ</span>
+          <h3>Виртуальные диски WSL и Docker</h3>
+          <span class="pill hot">20–100 ГБ</span>
           <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </div>
         <div class="item-body"><div>
-          <p><code>hiberfil.sys</code> занимает примерно столько же, сколько у вас оперативной памяти. На машине с 32 ГБ это 25–32 ГБ системного диска.</p>
-          <div class="loss"><b>Что вы теряете:</b> режим гибернации и быстрый запуск. Обычный сон продолжит работать.</div>
+          <p>Файл <code>ext4.vhdx</code> растёт при работе и никогда не сжимается сам. Удалили 30 ГБ внутри Linux или сделали <code>docker system prune</code> — на Windows место не вернулось ни на байт.</p>
+          <div class="loss"><b>Что вы теряете:</b> ничего. Схлопывается только пустое пространство внутри файла, данные остаются на месте. Операция без потерь.</div>
         </div></div>
       </div>
 
       <div class="item">
         <div class="item-head">
-          <h3>Кэш Центра обновления</h3>
-          <span class="pill warn">1–8 ГБ</span>
+          <h3>Остатки удалённых программ</h3>
+          <span class="pill hot">10–30 ГБ</span>
           <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </div>
         <div class="item-body"><div>
-          <p>Уже установленные пакеты обновлений в <code>SoftwareDistribution\Download</code> плюс кэш оптимизации доставки, из которого ваш компьютер раздаёт обновления соседям по сети.</p>
-          <div class="loss"><b>Что вы теряете:</b> повторная установка того же обновления потребует новой загрузки.</div>
+          <p>Инвентарь установленного софта собирается из веток реестра <code>Uninstall</code>, пакетов Store и <code>App Paths</code>. Дальше папки в AppData, ProgramData и Program Files сверяются с этим списком — и то, чему не нашлось ни одной установленной программы, показывается с размером, возрастом и оценкой уверенности.</p>
+          <div class="loss"><b>Что вы теряете:</b> ничего, если проверить список. Определение идёт по совпадению имён, поэтому решение всегда за вами — программа не удаляет ничего сама.</div>
         </div></div>
       </div>
 
       <div class="item">
         <div class="item-head">
-          <h3>Кэши браузеров — 12 движков, все профили</h3>
+          <h3>База индекса поиска</h3>
+          <span class="pill warn">5–15 ГБ</span>
+          <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="item-body"><div>
+          <p><code>Windows.edb</code> хранит индекс содержимого файлов и почты. На машине с большим архивом разрастается до десятка гигабайт и продолжает расти.</p>
+          <div class="loss"><b>Что вы теряете:</b> поиск по содержимому временно перестанет находить файлы, пока индекс не построится заново в фоне. Сами файлы не трогаются.</div>
+        </div></div>
+      </div>
+
+      <div class="item">
+        <div class="item-head">
+          <h3>Дубликаты — без удаления файлов</h3>
+          <span class="pill safe">БЕЗ ПОТЕРЬ</span>
+          <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="item-body"><div>
+          <p>Три прохода: группировка по точному размеру, хеш первых 64 КБ и только у совпавших — полный хеш содержимого. Файл читается целиком лишь тогда, когда он действительно кандидат.</p>
+          <div class="loss"><b>Что вы теряете:</b> ничего. Лишние копии заменяются жёсткими ссылками на оригинал: место освобождается, но все пути продолжают работать и ни один файл не пропадает.</div>
+        </div></div>
+      </div>
+
+      <div class="item">
+        <div class="item-head">
+          <h3>Занятые и неудаляемые файлы</h3>
+          <span class="pill warn">ЧЕТЫРЕ ПОДХОДА</span>
+          <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="item-body"><div>
+          <p>Обычное удаление, затем сброс атрибутов, затем взятие владения с выдачей полных прав, и наконец постановка в очередь на удаление системой при следующей загрузке. Длинные пути и зарезервированные имена вроде <code>CON</code> обходятся префиксом <code>\\?\</code>.</p>
+          <div class="loss"><b>Что вы теряете:</b> ничего. Кто именно держит файл, определяется через Restart Manager и показывается по имени программы — гадать не придётся.</div>
+        </div></div>
+      </div>
+
+      <div class="item">
+        <div class="item-head">
+          <h3>Метки Zone.Identifier и снимки Recall</h3>
           <span class="pill safe">БЕЗОПАСНО</span>
           <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </div>
         <div class="item-body"><div>
-          <p>Chrome, Edge, Brave, Opera, Opera GX, Vivaldi, Yandex, Chromium, Thorium, Firefox, Waterfox, LibreWolf, Tor. Профили находятся автоматически — включая «Профиль 2», о котором вы забыли.</p>
-          <div class="loss"><b>Что вы теряете:</b> ничего. Сайты откроются чуть медленнее в первый раз. Пароли, вкладки и закладки не трогаются — история и cookie вынесены в отдельные пункты.</div>
-        </div></div>
-      </div>
-
-      <div class="item">
-        <div class="item-head">
-          <h3>Кэш шейдеров DirectX, NVIDIA, AMD и Steam</h3>
-          <span class="pill safe">БЕЗОПАСНО</span>
-          <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-        </div>
-        <div class="item-body"><div>
-          <p>D3DSCache, NVIDIA DXCache и GLCache, AMD, Intel, Steam shadercache, Epic, Battle.net. Повреждённый кэш шейдеров — частая причина фризов и артефактов в играх.</p>
-          <div class="loss"><b>Что вы теряете:</b> первые минуты в игре возможны подгрузки, пока шейдеры компилируются заново.</div>
-        </div></div>
-      </div>
-
-      <div class="item">
-        <div class="item-head">
-          <h3>Кэши пакетных менеджеров и IDE</h3>
-          <span class="pill warn">10–60 ГБ</span>
-          <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-        </div>
-        <div class="item-body"><div>
-          <p>npm, yarn, pnpm, pip, NuGet, Gradle, Maven, Go, Cargo, Visual Studio, VS Code, Cursor, JetBrains, Unity. На машине разработчика это десятки гигабайт.</p>
-          <div class="loss"><b>Что вы теряете:</b> следующая установка зависимостей пойдёт из сети, а не из кэша.</div>
-        </div></div>
-      </div>
-
-      <div class="item">
-        <div class="item-head">
-          <h3>Временные файлы, логи и отчёты об ошибках</h3>
-          <span class="pill safe">БЕЗОПАСНО</span>
-          <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-        </div>
-        <div class="item-body"><div>
-          <p><code>%TEMP%</code>, <code>Windows\Temp</code>, логи CBS и DISM, отчёты WER, дампы после синего экрана, кэш эскизов и значков, кэш шрифтов, DNS.</p>
-          <div class="loss"><b>Что вы теряете:</b> ничего. Файлы старше суток системе уже не нужны, а занятые другими программами будут пропущены.</div>
+          <p>Каждый скачанный файл несёт скрытый альтернативный поток с отметкой «получен из интернета» — из-за него Windows ругается при запуске и блокирует содержимое архивов. Отдельно — снимки экрана Recall на Windows 11 24H2 и новее.</p>
+          <div class="loss"><b>Что вы теряете:</b> предупреждение SmartScreen при открытии этих файлов. Сами файлы не меняются.</div>
         </div></div>
       </div>
 
@@ -443,28 +443,33 @@ footer{border-top:1px solid var(--stroke);padding:44px 0 56px;margin-top:96px}
 
   <!-- ══ benefits ══════════════════════════════════════════ -->
   <section class="shell rv">
-    <span class="tag">ЧТО ЭТО ДАЁТ</span>
-    <h2>Четыре вещи, которые <b>действительно меняются</b></h2>
+    <span class="tag">КАРТА ДИСКА</span>
+    <h2>Весь том целиком — <b>за секунды</b></h2>
+    <p class="sub">
+      Таблица MFT читается напрямую с раздела, минуя файловую систему. Миллион файлов
+      разбирается за секунды вместо получаса обхода каталогов. Дальше — треемап, где
+      размер прямоугольника равен занятому месту, и клик проваливается внутрь папки.
+    </p>
     <div class="bene">
       <div class="card">
-        <div class="num">−40 ГБ</div>
-        <h3>Место на диске</h3>
-        <p>Типичный результат на системе, которую не чистили с момента установки</p>
+        <div class="num">3–5 с</div>
+        <h3>Полное сканирование</h3>
+        <p>Чтение таблицы NTFS напрямую вместо обхода каталогов</p>
       </div>
       <div class="card">
-        <div class="num">−12 с</div>
-        <h3>Вход в систему</h3>
-        <p>Каждая программа в автозагрузке — это секунды до готовности рабочего стола</p>
+        <div class="num">1 млн</div>
+        <h3>Файлов в карте</h3>
+        <p>Учитываются жёсткие ссылки: WinSxS показан настоящего размера</p>
       </div>
       <div class="card">
-        <div class="num">−30</div>
-        <h3>Фоновых процессов</h3>
-        <p>Телеметрия, автообновления и приложения, которые живут после закрытия окна</p>
+        <div class="num">8</div>
+        <h3>Слепых зон</h3>
+        <p>Место, которого нет ни в проводнике, ни в свойствах диска</p>
       </div>
       <div class="card">
         <div class="num">100 %</div>
         <h3>Обратимость</h3>
-        <p>Резервная копия перед каждой необратимой операцией. Всё возвращается</p>
+        <p>Резервная копия перед каждой необратимой операцией</p>
       </div>
     </div>
   </section>
@@ -472,47 +477,47 @@ footer{border-top:1px solid var(--stroke);padding:44px 0 56px;margin-top:96px}
   <!-- ══ modes ═════════════════════════════════════════════ -->
   <section id="modes" class="shell rv">
     <span class="tag">РАЗДЕЛЫ ПРОГРАММЫ</span>
-    <h2>Девять экранов, <b>ни одного мастера</b></h2>
+    <h2>Десять экранов, <b>ни одного мастера</b></h2>
 
     <div class="tabs">
-      <button class="tab on" data-p="0">Очистка</button>
-      <button class="tab" data-p="1">Фоновая нагрузка</button>
+      <button class="tab on" data-p="0">Контроль файлов</button>
+      <button class="tab" data-p="1">Быстрая очистка</button>
       <button class="tab" data-p="2">Безопасность</button>
     </div>
 
     <div class="panel on">
       <div class="mode">
-        <div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></div>
-        <h3>Очистка диска</h3>
-        <p>28 категорий в семи группах. Экран очистки с кольцевым индикатором, текущим файлом и живым логом</p>
+        <div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/></svg></div>
+        <h3>Карта диска</h3>
+        <p>Треемап всего тома по таблице NTFS. Крупнейшие файлы и то, что не открывалось больше года — с удалением из списка</p>
       </div>
       <div class="mode">
-        <div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h6M7 13h10"/></svg></div>
-        <h3>Реестр</h3>
-        <p>Девять проверок, срабатывают только при доказуемо отсутствующем файле. Скорости не прибавит — это уборка</p>
+        <div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.5-4.5"/></svg></div>
+        <h3>Слепые зоны и остатки</h3>
+        <p>Теневые копии, старые драйверы, диски WSL и Docker, индекс поиска, папки удалённых программ</p>
       </div>
       <div class="mode">
-        <div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="9"/></svg></div>
-        <h3>Панель</h3>
-        <p>Живые счётчики процессора и памяти, накопители, быстрая очистка и разовое освобождение ОЗУ</p>
+        <div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div>
+        <h3>Дубликаты</h3>
+        <p>Побайтовое сравнение в три прохода и замена лишних копий жёсткими ссылками вместо удаления</p>
       </div>
     </div>
 
     <div class="panel">
       <div class="mode">
-        <div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2 3 14h8l-1 8 10-12h-8l1-8z"/></svg></div>
-        <h3>Автозагрузка</h3>
-        <p>Через флаг StartupApproved — как в диспетчере задач. Программа не удаляется, а перестаёт стартовать</p>
+        <div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></div>
+        <h3>28 категорий</h3>
+        <p>Временные файлы, логи, WinSxS, Windows.old, кэши 12 браузеров, приложений, шейдеров и пакетных менеджеров</p>
       </div>
       <div class="mode">
-        <div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><path d="M7 7h.01M7 17h.01"/></svg></div>
-        <h3>Службы</h3>
-        <p>60 разобранных рекомендаций с объяснением, что сломается. Советует «Вручную», а не «Отключена»</p>
+        <div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2 3 14h8l-1 8 10-12h-8l1-8z"/></svg></div>
+        <h3>Автозагрузка и службы</h3>
+        <p>Флаг StartupApproved как в диспетчере задач, 60 разобранных рекомендаций по службам с объяснением последствий</p>
       </div>
       <div class="mode">
         <div class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
-        <h3>Планировщик</h3>
-        <p>Сборщики телеметрии и фоновые автообновления, которые нагружают диск в простое</p>
+        <h3>Планировщик и реестр</h3>
+        <p>Сборщики телеметрии, фоновые автообновления и девять проверок реестра по доказуемо отсутствующим файлам</p>
       </div>
     </div>
 
@@ -569,7 +574,21 @@ footer{border-top:1px solid var(--stroke);padding:44px 0 56px;margin-top:96px}
         <div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
         <div>
           <h3>Занятые файлы не теряются молча</h3>
-          <p>Три подхода: удаление, повтор через паузу, очередь на удаление при перезагрузке. В отчёте видно, какая программа держит файл</p>
+          <p>Четыре подхода: удаление, сброс атрибутов, взятие владения, очередь на перезагрузку. В отчёте видно, какая программа держит файл</p>
+        </div>
+      </div>
+      <div class="srow">
+        <div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="1" y="8" width="22" height="8" rx="4"/><circle cx="17" cy="12" r="2.6"/></svg></div>
+        <div>
+          <h3>Режим эксперта — отдельной кнопкой</h3>
+          <p>По умолчанию защита включена. Переключатель снимает белый список путей целиком: удалить можно что угодно, куда дотягиваются права. Включается через диалог с прямым текстом и пишется в журнал</p>
+        </div>
+      </div>
+      <div class="srow">
+        <div class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v18M5 8l7-5 7 5"/></svg></div>
+        <div>
+          <h3>Отказ показывать неверные цифры</h3>
+          <p>Разбор двоичной структуры MFT проверяется на вменяемость. Если результат не сходится, программа сама переходит на обычный обход папок, а не показывает правдоподобную ерунду</p>
         </div>
       </div>
     </div>
@@ -585,6 +604,7 @@ footer{border-top:1px solid var(--stroke);padding:44px 0 56px;margin-top:96px}
         <li>Не чистит Prefetch по умолчанию — пункт есть, но выключен, потому что очистка делает запуск программ медленнее</li>
         <li>Не удаляет записи автозагрузки, а отключает их обратимым флагом</li>
         <li>Не выдаёт перемещённое в карантин за освобождённое место: это два разных числа в отчёте</li>
+        <li>Не удаляет остатки программ сама: определение идёт по совпадению имён и может ошибаться, поэтому решение всегда за вами</li>
         <li>Не ставит свою службу, не лезет в автозагрузку, не обновляется в фоне, не показывает рекламу</li>
       </ul>
     </div>
@@ -627,7 +647,7 @@ footer{border-top:1px solid var(--stroke);padding:44px 0 56px;margin-top:96px}
       <a href="https://github.com/PREDATTORRGGDR/AxelCreaner/releases" target="_blank" rel="noopener">Все версии</a>
       <a href="https://github.com/PREDATTORRGGDR/AxelCreaner/blob/main/LICENSE" target="_blank" rel="noopener">Лицензия MIT</a>
     </div>
-    <small>Axel Cleaner 1.0 · Открытый исходный код · Программа ничего не отправляет в сеть и не собирает данные</small>
+    <small>Axel Cleaner 2.0 · Открытый исходный код · Программа ничего не отправляет в сеть и не собирает данные</small>
   </div>
 </footer>
 
