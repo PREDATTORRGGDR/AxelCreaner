@@ -27,6 +27,7 @@
 
   <ItemGroup>
     <Resource Include="Assets\background.jpg" />
+    <Resource Include="Assets\logo.png" />
     <Resource Include="Assets\app.ico" />
   </ItemGroup>
 

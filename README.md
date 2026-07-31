@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/logo.png" alt="Axel Cleaner" width="128">
+
 # Axel Cleaner
 
 **Максимальный контроль файлов и чистка глубже, чем у любого аналога.**

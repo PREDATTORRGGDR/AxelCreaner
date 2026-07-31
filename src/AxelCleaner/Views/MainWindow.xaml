@@ -59,7 +59,13 @@
             <!-- ── title bar ──────────────────────────────────── -->
             <Grid Grid.Row="0" Background="Transparent" MouseLeftButtonDown="OnTitleBarDrag">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="22,0,0,0">
-                    <Border Width="26" Height="26" CornerRadius="8" Background="{StaticResource AccentGradient}" />
+                    <Border Width="26" Height="26" CornerRadius="8"
+                            BorderBrush="{StaticResource GlassStroke}" BorderThickness="1">
+                        <Border.Background>
+                            <ImageBrush ImageSource="/Assets/logo.png" Stretch="UniformToFill"
+                                        RenderOptions.BitmapScalingMode="HighQuality" />
+                        </Border.Background>
+                    </Border>
                     <TextBlock Text="AXEL CLEANER" Margin="12,0,0,0" VerticalAlignment="Center"
                                FontFamily="{StaticResource UiFont}" FontSize="13" FontWeight="SemiBold"
                                Foreground="{StaticResource TextPrimary}" />
