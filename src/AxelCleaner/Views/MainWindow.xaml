@@ -121,10 +121,15 @@
 
                         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                             <StackPanel>
-                                <TextBlock Text="ОБЗОР" Style="{StaticResource SectionLabel}" Margin="16,0,0,6" />
-                                <RadioButton Style="{StaticResource NavItem}" Tag="&#xE80F;" Content="Панель"
+                                <TextBlock Text="КОНТРОЛЬ ФАЙЛОВ" Style="{StaticResource SectionLabel}" Margin="16,0,0,6" />
+                                <RadioButton Style="{StaticResource NavItem}" Tag="&#xF0E2;" Content="Глубокий анализ"
                                              CommandParameter="0" IsChecked="True" Checked="OnNav" />
-                                <RadioButton Style="{StaticResource NavItem}" Tag="&#xE74D;" Content="Очистка диска"
+
+                                <TextBlock Text="БЫСТРАЯ ОЧИСТКА" Style="{StaticResource SectionLabel}"
+                                           Margin="16,18,0,6" />
+                                <RadioButton Style="{StaticResource NavItem}" Tag="&#xE80F;" Content="Панель"
+                                             CommandParameter="9" Checked="OnNav" />
+                                <RadioButton Style="{StaticResource NavItem}" Tag="&#xE74D;" Content="По категориям"
                                              CommandParameter="1" Checked="OnNav" />
                                 <RadioButton Style="{StaticResource NavItem}" Tag="&#xE71D;" Content="Реестр"
                                              CommandParameter="2" Checked="OnNav" />
@@ -182,7 +187,7 @@
                         </ControlTemplate>
                     </TabControl.Template>
 
-                    <TabItem><views:DashboardView DataContext="{Binding Dashboard}" /></TabItem>
+                    <TabItem><views:DeepView DataContext="{Binding Deep}" /></TabItem>
                     <TabItem><views:CleanView DataContext="{Binding Clean}" /></TabItem>
                     <TabItem><views:RegistryView DataContext="{Binding Registry}" /></TabItem>
                     <TabItem><views:StartupView DataContext="{Binding Startup}" /></TabItem>
@@ -191,6 +196,7 @@
                     <TabItem><views:TweaksView DataContext="{Binding Tweaks}" /></TabItem>
                     <TabItem><views:BackupView DataContext="{Binding Backups}" /></TabItem>
                     <TabItem><views:LogView /></TabItem>
+                    <TabItem><views:DashboardView DataContext="{Binding Dashboard}" /></TabItem>
                 </TabControl>
             </Grid>
         </Grid>

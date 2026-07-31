@@ -69,6 +69,27 @@ public static class PathGuard
     private static readonly List<string> ExtraRoots = new();
     private static readonly object ExtraLock = new();
 
+    /// <summary>
+    /// Expert mode drops the root whitelist and the protected-tree list, so anything the
+    /// account can reach may be deleted. The only survivors are the volume roots themselves
+    /// and this program's own backup store — without those, nothing could be undone.
+    /// Off by default; switching it on is logged.
+    /// </summary>
+    public static bool ExpertMode
+    {
+        get => _expertMode;
+        set
+        {
+            if (_expertMode == value) return;
+            _expertMode = value;
+            Log.Warn(value
+                ? "РЕЖИМ ЭКСПЕРТА ВКЛЮЧЁН: защита путей снята, удалить можно что угодно."
+                : "Режим эксперта выключен, защита путей восстановлена.");
+        }
+    }
+
+    private static bool _expertMode;
+
     public static void RegisterRoot(string? path)
     {
         if (string.IsNullOrWhiteSpace(path)) return;
@@ -148,6 +169,7 @@ public static class PathGuard
     {
         var norm = Normalize(directory);
         if (norm.Length <= 3) return false; // bare drive root
+        if (ExpertMode) return !IsUnder(norm, Paths.AppData);
         return !ForbiddenTrees.Any(t => !string.IsNullOrEmpty(t) && IsUnder(norm, t));
     }
 
@@ -162,6 +184,15 @@ public static class PathGuard
         catch { reason = "некорректный путь"; return false; }
 
         if (norm.Length <= 3) { reason = "корень диска"; return false; }
+
+        // Our own backups and quarantine must survive in every mode, or nothing is reversible.
+        if (IsUnder(norm, Paths.AppData)) { reason = "резервные копии программы"; return false; }
+
+        if (ExpertMode)
+        {
+            // Everything else is the operator's call.
+            return true;
+        }
 
         if (ForbiddenExact.Any(f => !string.IsNullOrEmpty(f) && Normalize(f).Equals(norm, StringComparison.OrdinalIgnoreCase)))
         { reason = "защищённая системная папка"; return false; }

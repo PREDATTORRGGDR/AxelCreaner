@@ -1,0 +1,449 @@
+<UserControl x:Class="AxelCleaner.Views.DeepView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:deep="clr-namespace:AxelCleaner.Core.Deep"
+             xmlns:views="clr-namespace:AxelCleaner.Views">
+
+    <UserControl.Resources>
+        <Style x:Key="MiniButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="FontSize" Value="11.5" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- ══ header ══════════════════════════════════════════ -->
+        <Border Grid.Row="0" Style="{StaticResource GlassCard}" Padding="26,22">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Глубокий анализ" Style="{StaticResource DisplayText}" />
+                        <TextBlock Text="{Binding Status}" Margin="0,8,0,0" Style="{StaticResource BodyText}" />
+                        <TextBlock Text="{Binding Summary}" Margin="0,4,0,0" Style="{StaticResource CaptionText}"
+                                   Visibility="{Binding Summary, Converter={StaticResource TextToVis}}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <ComboBox Style="{StaticResource GlassCombo}" Width="86" Margin="0,0,10,0"
+                                  ItemsSource="{Binding Drives}" SelectedItem="{Binding SelectedDrive}" />
+                        <Button Content="Сканировать диск" Style="{StaticResource AccentButton}" Padding="22,13"
+                                Command="{Binding ScanCommand}" />
+                        <Button Content="Стоп" Style="{StaticResource DangerButton}" Margin="10,0,0,0"
+                                Padding="18,13" Command="{Binding CancelCommand}"
+                                Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                    </StackPanel>
+                </Grid>
+
+                <Grid Grid.Row="1" Margin="0,18,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Content="Карта диска" GroupName="deep" IsChecked="True"
+                                     Style="{StaticResource SegTab}" Tag="0" Checked="OnTab" />
+                        <RadioButton Content="Слепые зоны" GroupName="deep"
+                                     Style="{StaticResource SegTab}" Tag="1" Checked="OnTab" />
+                        <RadioButton Content="Остатки программ" GroupName="deep"
+                                     Style="{StaticResource SegTab}" Tag="2" Checked="OnTab" />
+                        <RadioButton Content="Дубликаты" GroupName="deep"
+                                     Style="{StaticResource SegTab}" Tag="3" Checked="OnTab" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding ExpertText}" Style="{StaticResource CaptionText}"
+                                   VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <ToggleButton Style="{StaticResource GlassSwitch}"
+                                      IsChecked="{Binding ExpertMode, Mode=OneWay}"
+                                      Command="{Binding ToggleExpertCommand}"
+                                      ToolTip="Снимает защиту путей: удалить можно будет что угодно" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- ══ content ═════════════════════════════════════════ -->
+        <Grid Grid.Row="1" Margin="0,16,0,0">
+
+            <!-- ── карта диска ── -->
+            <Grid Visibility="{Binding Tab, Converter={StaticResource EqualsVis}, ConverterParameter=0}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="420" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource GlassCard}" Padding="18">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,14">
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource MiniButton}" Command="{Binding UpCommand}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE72B;" FontSize="11" VerticalAlignment="Center"
+                                                   FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" />
+                                        <TextBlock Text="Наверх" Margin="7,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <TextBlock Text="{Binding CurrentPath}" Margin="14,0,0,0" VerticalAlignment="Center"
+                                           FontFamily="{StaticResource MonoFont}" FontSize="11.5"
+                                           Foreground="{StaticResource TextSecondary}"
+                                           TextTrimming="CharacterEllipsis" MaxWidth="520" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding CurrentSizeText}" HorizontalAlignment="Right"
+                                       VerticalAlignment="Center" FontSize="15" FontWeight="SemiBold"
+                                       Foreground="{StaticResource Accent}" />
+                        </Grid>
+
+                        <Border Grid.Row="1" CornerRadius="14" ClipToBounds="True"
+                                BorderBrush="{StaticResource GlassStrokeSoft}" BorderThickness="1">
+                            <views:TreemapControl x:Name="Map" Root="{Binding Current}" />
+                        </Border>
+
+                        <TextBlock Grid.Row="2" Text="{Binding HoverText}" Margin="4,12,4,0"
+                                   Style="{StaticResource CaptionText}" FontFamily="{StaticResource MonoFont}"
+                                   FontSize="11" Height="16" TextTrimming="CharacterEllipsis" />
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource GlassCard}" Margin="16,0,0,0" Padding="20,18">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Grid.Row="0" LastChildFill="True">
+                            <TextBlock Text="САМЫЕ КРУПНЫЕ ФАЙЛЫ" DockPanel.Dock="Top"
+                                       Style="{StaticResource SectionLabel}" />
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding BiggestFiles}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type deep:FileNode}">
+                                            <Border Style="{StaticResource GlassCardFlat}" Margin="0,0,0,6"
+                                                    Padding="11,8" CornerRadius="10">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                                        <TextBlock Text="{Binding Name}" FontSize="12"
+                                                                   Foreground="{StaticResource TextPrimary}"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Text="{Binding FullPath}" FontSize="9.5"
+                                                                   Foreground="{StaticResource TextTertiary}"
+                                                                   FontFamily="{StaticResource MonoFont}"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding SizeText}" VerticalAlignment="Center"
+                                                                   FontSize="11.5" FontWeight="SemiBold"
+                                                                   Foreground="{StaticResource Accent}" />
+                                                        <Button Content="&#xE74D;" Margin="8,0,0,0" Padding="7,3"
+                                                                FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                                FontSize="11" Style="{StaticResource MiniButton}"
+                                                                ToolTip="Удалить безвозвратно"
+                                                                Command="{Binding DataContext.DeleteNodeCommand,
+                                                                          RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                CommandParameter="{Binding}" />
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </DockPanel>
+
+                        <DockPanel Grid.Row="1" LastChildFill="True" Margin="0,16,0,0">
+                            <TextBlock Text="НЕ ОТКРЫВАЛИСЬ БОЛЬШЕ ГОДА" DockPanel.Dock="Top"
+                                       Style="{StaticResource SectionLabel}" />
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding StaleFiles}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type deep:FileNode}">
+                                            <Border Style="{StaticResource GlassCardFlat}" Margin="0,0,0,6"
+                                                    Padding="11,8" CornerRadius="10">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                                        <TextBlock Text="{Binding Name}" FontSize="12"
+                                                                   Foreground="{StaticResource TextPrimary}"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Text="{Binding Modified, StringFormat='изменён {0:dd.MM.yyyy}'}"
+                                                                   FontSize="9.5"
+                                                                   Foreground="{StaticResource TextTertiary}" />
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="1" Text="{Binding SizeText}"
+                                                               VerticalAlignment="Center" FontSize="11.5"
+                                                               FontWeight="SemiBold" Foreground="{StaticResource Gold}" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- ── слепые зоны ── -->
+            <Border Style="{StaticResource GlassCard}" Padding="24,20"
+                    Visibility="{Binding Tab, Converter={StaticResource EqualsVis}, ConverterParameter=1}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,16">
+                        <StackPanel>
+                            <TextBlock Text="{Binding ZonesSummary}" Style="{StaticResource TitleText}" FontSize="17" />
+                            <TextBlock Margin="0,6,0,0" Style="{StaticResource CaptionText}" MaxWidth="720"
+                                       HorizontalAlignment="Left"
+                                       Text="Место, которого не видно ни в проводнике, ни в свойствах диска: теневые копии, старые версии драйверов, разбухшие виртуальные диски WSL и Docker, база индекса поиска." />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Content="Измерить" Style="{StaticResource GlassButton}" Padding="20,12"
+                                    Command="{Binding ScanZonesCommand}" />
+                            <Button Content="Освободить выбранное" Style="{StaticResource AccentButton}"
+                                    Margin="10,0,0,0" Padding="20,12" Command="{Binding ReclaimZonesCommand}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Zones}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type deep:BlindZone}">
+                                    <Border Style="{StaticResource GlassCardFlat}" Margin="0,0,0,8" Padding="16,14">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <CheckBox Grid.Column="0" Style="{StaticResource GlassCheck}"
+                                                      IsChecked="{Binding IsSelected}" VerticalAlignment="Top"
+                                                      Margin="0,2,0,0" />
+
+                                            <StackPanel Grid.Column="1" Margin="14,0,14,0">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Name}" FontSize="14"
+                                                               Foreground="{StaticResource TextPrimary}"
+                                                               VerticalAlignment="Center" />
+                                                    <Border Style="{StaticResource Chip}" Margin="10,0,0,0"
+                                                            Visibility="{Binding IsCompaction, Converter={StaticResource BoolToVis}}">
+                                                        <TextBlock Text="СЖАТИЕ БЕЗ ПОТЕРЬ"
+                                                                   Style="{StaticResource ChipText}"
+                                                                   Foreground="{StaticResource Accent}" />
+                                                    </Border>
+                                                    <Border Style="{StaticResource Chip}" Margin="10,0,0,0"
+                                                            Visibility="{Binding IsDestructive, Converter={StaticResource BoolToVis}}">
+                                                        <TextBlock Text="НЕОБРАТИМО" Style="{StaticResource ChipText}"
+                                                                   Foreground="{StaticResource Danger}" />
+                                                    </Border>
+                                                    <TextBlock Text="{Binding Detail}" Margin="10,0,0,0"
+                                                               Style="{StaticResource CaptionText}"
+                                                               VerticalAlignment="Center" />
+                                                </StackPanel>
+
+                                                <TextBlock Text="{Binding Description}" Margin="0,6,0,0"
+                                                           Style="{StaticResource CaptionText}" />
+                                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                                    <TextBlock Text="Что изменится: " FontSize="11" FontWeight="SemiBold"
+                                                               Foreground="{StaticResource TextTertiary}" />
+                                                    <TextBlock Text="{Binding Consequence}" FontSize="11"
+                                                               Foreground="{StaticResource TextTertiary}"
+                                                               TextWrapping="Wrap" MaxWidth="700" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding Location}" Margin="0,5,0,0" FontSize="10"
+                                                           FontFamily="{StaticResource MonoFont}"
+                                                           Foreground="{StaticResource TextTertiary}" />
+                                            </StackPanel>
+
+                                            <TextBlock Grid.Column="2" Text="{Binding SizeText}" VerticalAlignment="Center"
+                                                       FontSize="19" FontWeight="SemiBold" MinWidth="100"
+                                                       TextAlignment="Right" Foreground="{StaticResource Accent}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <!-- ── остатки программ ── -->
+            <Border Style="{StaticResource GlassCard}" Padding="24,20"
+                    Visibility="{Binding Tab, Converter={StaticResource EqualsVis}, ConverterParameter=2}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,16">
+                        <StackPanel>
+                            <TextBlock Text="{Binding OrphansSummary}" Style="{StaticResource TitleText}" FontSize="17" />
+                            <TextBlock Margin="0,6,0,0" Style="{StaticResource CaptionText}" MaxWidth="760"
+                                       HorizontalAlignment="Left"
+                                       Text="Папки в AppData, ProgramData и Program Files, которым не нашлось ни одной установленной программы. Определение по совпадению имён — проверяйте список перед удалением." />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Content="Искать" Style="{StaticResource GlassButton}" Padding="20,12"
+                                    Command="{Binding ScanOrphansCommand}" />
+                            <Button Content="Удалить выбранное" Style="{StaticResource AccentButton}"
+                                    Margin="10,0,0,0" Padding="20,12" Command="{Binding DeleteOrphansCommand}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Orphans}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type deep:OrphanCandidate}">
+                                    <Border Style="{StaticResource GlassCardFlat}" Margin="0,0,0,8" Padding="16,13">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <CheckBox Grid.Column="0" Style="{StaticResource GlassCheck}"
+                                                      IsChecked="{Binding IsSelected}" VerticalAlignment="Center" />
+
+                                            <StackPanel Grid.Column="1" Margin="14,0,14,0">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Name}" FontSize="13.5"
+                                                               Foreground="{StaticResource TextPrimary}"
+                                                               VerticalAlignment="Center" />
+                                                    <Border Style="{StaticResource Chip}" Margin="10,0,0,0">
+                                                        <TextBlock Text="{Binding ConfidenceText}"
+                                                                   Style="{StaticResource ChipText}" />
+                                                    </Border>
+                                                    <Border Style="{StaticResource Chip}" Margin="6,0,0,0">
+                                                        <TextBlock Text="{Binding Area}" Style="{StaticResource ChipText}" />
+                                                    </Border>
+                                                    <TextBlock Text="{Binding AgeText}" Margin="10,0,0,0"
+                                                               Style="{StaticResource CaptionText}"
+                                                               VerticalAlignment="Center" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding Reason}" Margin="0,5,0,0"
+                                                           Style="{StaticResource CaptionText}" />
+                                                <TextBlock Text="{Binding Path}" Margin="0,4,0,0" FontSize="10"
+                                                           FontFamily="{StaticResource MonoFont}"
+                                                           Foreground="{StaticResource TextTertiary}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+
+                                            <TextBlock Grid.Column="2" Text="{Binding SizeText}" VerticalAlignment="Center"
+                                                       FontSize="17" FontWeight="SemiBold" MinWidth="94"
+                                                       TextAlignment="Right" Foreground="{StaticResource Accent}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <!-- ── дубликаты ── -->
+            <Border Style="{StaticResource GlassCard}" Padding="24,20"
+                    Visibility="{Binding Tab, Converter={StaticResource EqualsVis}, ConverterParameter=3}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,16">
+                        <StackPanel>
+                            <TextBlock Text="{Binding DuplicatesSummary}" Style="{StaticResource TitleText}" FontSize="17" />
+                            <TextBlock Margin="0,6,0,0" Style="{StaticResource CaptionText}" MaxWidth="760"
+                                       HorizontalAlignment="Left"
+                                       Text="Побайтово одинаковые файлы в Загрузках, Документах, Изображениях, Видео, Музыке и на Рабочем столе. Сравнение в три прохода: размер, начало файла, полное содержимое." />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <CheckBox Style="{StaticResource GlassCheck}" Content="Жёсткие ссылки вместо удаления"
+                                      IsChecked="{Binding UseHardLinks}" Margin="0,0,16,0"
+                                      ToolTip="Лишние копии заменяются ссылкой на оригинал: место освобождается, но все пути продолжают работать" />
+                            <Button Content="Искать" Style="{StaticResource GlassButton}" Padding="20,12"
+                                    Command="{Binding ScanDuplicatesCommand}" />
+                            <Button Content="Обработать" Style="{StaticResource AccentButton}"
+                                    Margin="10,0,0,0" Padding="20,12" Command="{Binding ResolveDuplicatesCommand}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Duplicates}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type deep:DuplicateGroup}">
+                                    <Border Style="{StaticResource GlassCardFlat}" Margin="0,0,0,8" Padding="16,13">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <CheckBox Grid.Column="0" Style="{StaticResource GlassCheck}"
+                                                      IsChecked="{Binding IsSelected}" VerticalAlignment="Center" />
+
+                                            <StackPanel Grid.Column="1" Margin="14,0,14,0">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Title}" FontSize="13.5"
+                                                               Foreground="{StaticResource TextPrimary}"
+                                                               VerticalAlignment="Center" />
+                                                    <Border Style="{StaticResource Chip}" Margin="10,0,0,0">
+                                                        <TextBlock Text="{Binding CountText}" Style="{StaticResource ChipText}" />
+                                                    </Border>
+                                                    <TextBlock Text="{Binding SizeText}" Margin="10,0,0,0"
+                                                               Style="{StaticResource CaptionText}"
+                                                               VerticalAlignment="Center" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding Locations}" Margin="0,6,0,0" FontSize="10"
+                                                           FontFamily="{StaticResource MonoFont}"
+                                                           Foreground="{StaticResource TextTertiary}"
+                                                           MaxHeight="66" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Column="2" VerticalAlignment="Center" MinWidth="100">
+                                                <TextBlock Text="{Binding RecoverableText}" TextAlignment="Right"
+                                                           FontSize="17" FontWeight="SemiBold"
+                                                           Foreground="{StaticResource Accent}" />
+                                                <TextBlock Text="можно вернуть" TextAlignment="Right"
+                                                           Style="{StaticResource CaptionText}" FontSize="10" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

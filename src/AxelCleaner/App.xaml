@@ -19,6 +19,7 @@
             <conv:FractionToWidthConverter x:Key="FractionToWidth" />
             <conv:EnumEqualsConverter x:Key="EnumEquals" />
             <conv:ProgressToDashConverter x:Key="ProgressToDash" />
+            <conv:EqualsVisibilityConverter x:Key="EqualsVis" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

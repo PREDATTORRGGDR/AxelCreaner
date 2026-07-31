@@ -301,6 +301,38 @@
         </Setter>
     </Style>
 
+    <!-- ═══ Segmented tab ════════════════════════════════════════ -->
+    <Style x:Key="SegTab" TargetType="RadioButton">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Margin" Value="0,0,8,0" />
+        <Setter Property="Foreground" Value="{StaticResource TextTertiary}" />
+        <Setter Property="FontFamily" Value="{StaticResource UiFontText}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="Bd" CornerRadius="12" Padding="18,10"
+                            Background="Transparent" BorderBrush="{StaticResource GlassStrokeSoft}"
+                            BorderThickness="1">
+                        <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource GlassFill}" />
+                            <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource GlassFillHover}" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="#73B4EE5B" />
+                            <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- ═══ iOS-style switch ═════════════════════════════════════ -->
     <Style x:Key="GlassSwitch" TargetType="ToggleButton">
         <Setter Property="Cursor" Value="Hand" />

@@ -9,6 +9,7 @@ public sealed class MainViewModel : ObservableObject
     {
         Clean = new CleanViewModel();
         Dashboard = new DashboardViewModel(Clean);
+        Deep = new DeepViewModel();
         Registry = new RegistryViewModel();
         Startup = new StartupViewModel();
         Services = new ServicesViewModel();
@@ -26,6 +27,7 @@ public sealed class MainViewModel : ObservableObject
         ClearLogCommand = new RelayCommand(Log.Clear);
     }
 
+    public DeepViewModel Deep { get; }
     public DashboardViewModel Dashboard { get; }
     public CleanViewModel Clean { get; }
     public RegistryViewModel Registry { get; }
@@ -47,7 +49,7 @@ public sealed class MainViewModel : ObservableObject
         set { if (Set(ref _selectedPage, value)) OnPageChanged(value); }
     }
 
-    private readonly bool[] _loaded = new bool[9];
+    private readonly bool[] _loaded = new bool[10];
 
     /// <summary>Pages load their data the first time they are opened, not at start-up.</summary>
     private void OnPageChanged(int index)

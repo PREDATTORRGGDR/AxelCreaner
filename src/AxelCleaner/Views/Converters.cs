@@ -99,6 +99,17 @@ public sealed class ProgressToDashConverter : IValueConverter
     public object ConvertBack(object value, Type t, object p, CultureInfo c) => Binding.DoNothing;
 }
 
+/// <summary>Visible only while the bound value equals the parameter. Drives the tab panels.</summary>
+public sealed class EqualsVisibilityConverter : IValueConverter
+{
+    public object Convert(object value, Type t, object p, CultureInfo c)
+        => string.Equals(value?.ToString(), p?.ToString(), StringComparison.OrdinalIgnoreCase)
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+
+    public object ConvertBack(object value, Type t, object p, CultureInfo c) => Binding.DoNothing;
+}
+
 /// <summary>True when the bound value equals the parameter — used for radio-style filters.</summary>
 public sealed class EnumEqualsConverter : IValueConverter
 {
