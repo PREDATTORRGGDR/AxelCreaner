@@ -110,9 +110,11 @@ h1 b{
 .btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 44px rgba(124,196,42,.42)}
 .btn-ghost{background:var(--glass);border-color:var(--stroke-hi);color:var(--ink)}
 .btn-ghost:hover{background:var(--glass-hi)}
-.meta{margin-top:26px;font-size:13px;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:8px 18px}
+.meta{margin-top:26px;font-size:13px;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
 .meta span{display:flex;align-items:center;gap:7px}
-.meta i{width:4px;height:4px;border-radius:50%;background:var(--ink-3);font-style:normal}
+/* Flex items default to stretch, which parked the separator dots at the top of each
+   line as soon as the row wrapped. Pin them to the middle. */
+.meta i{width:4px;height:4px;border-radius:50%;background:var(--ink-3);font-style:normal;align-self:center;flex:none}
 .scroll-cue{
   position:absolute;left:50%;bottom:30px;transform:translateX(-50%);
   font-size:10.5px;letter-spacing:.18em;color:var(--ink-3);text-align:center;
@@ -274,6 +276,12 @@ footer{border-top:1px solid var(--stroke);padding:44px 0 56px;margin-top:96px}
   .btn{width:100%;justify-content:center}
   .band{padding:56px 22px}
   .honest{padding:26px 22px}
+
+  /* On a phone the meta row always wraps, and dots between wrapped lines read as
+     noise. One item per line, no separators. */
+  .meta{flex-direction:column;align-items:flex-start;gap:9px;margin-top:22px}
+  .meta i{display:none}
+  .band .meta{align-items:center}
 }
 @media(prefers-reduced-motion:reduce){
   *{animation:none!important;transition-duration:.01ms!important}
