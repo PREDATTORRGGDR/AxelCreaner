@@ -226,11 +226,10 @@ public static class CleanerCatalog
                 Description = "Куски обновлений, которые ваш компьютер хранит, чтобы раздавать их другим.",
                 Consequence = "Ничего.",
                 Risk = RiskLevel.Safe,
-                Rules = () => new[]
-                {
-                    new PathRule { Root = Path.Combine(w, "SoftwareDistribution", "DeliveryOptimization") },
-                    new PathRule { Root = Path.Combine(pd, "Microsoft", "Network", "Downloader") },
-                }
+                CustomEstimate = _ => Task.FromResult(
+                    DirSize(Path.Combine(w, "SoftwareDistribution", "DeliveryOptimization")) +
+                    DirSize(Path.Combine(pd, "Microsoft", "Network", "Downloader"))),
+                CustomClean = ct => ClearDeliveryOptimizationAsync(ct)
             },
             new()
             {
@@ -734,6 +733,47 @@ public static class CleanerCatalog
         }
 
         return freed > 0 ? freed : before;
+    }
+
+    private static async Task<long> ClearDeliveryOptimizationAsync(CancellationToken ct)
+    {
+        // Files under DeliveryOptimization / Network\Downloader are held open by BITS
+        // and Delivery Optimization services — plain file deletes always fail.
+        var doDir = Path.Combine(Paths.WinDir, "SoftwareDistribution", "DeliveryOptimization");
+        var dlDir = Path.Combine(Paths.ProgramData, "Microsoft", "Network", "Downloader");
+        var before = DirSize(doDir) + DirSize(dlDir);
+
+        Log.Info("Останавливаю службы доставки обновлений…");
+        foreach (var svc in new[] { "dosvc", "bits" })
+            await Shell.RunAsync("net.exe", $"stop {svc} /y", 60_000, ct).ConfigureAwait(false);
+
+        long freed = 0;
+        try
+        {
+            foreach (var dir in new[] { doDir, dlDir })
+            {
+                if (!Directory.Exists(dir)) continue;
+                foreach (var f in Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories))
+                {
+                    try
+                    {
+                        var s = new FileInfo(f).Length;
+                        File.SetAttributes(f, FileAttributes.Normal);
+                        File.Delete(f);
+                        freed += s;
+                    }
+                    catch { }
+                }
+            }
+        }
+        catch (Exception ex) { Log.Warn("Кэш доставки: " + ex.Message); }
+        finally
+        {
+            foreach (var svc in new[] { "bits", "dosvc" })
+                await Shell.RunAsync("net.exe", $"start {svc}", 60_000, ct).ConfigureAwait(false);
+        }
+
+        return freed > 0 ? freed : Math.Max(0, before - DirSize(doDir) - DirSize(dlDir));
     }
 
     private static async Task<long> ClearEventLogsAsync(CancellationToken ct)

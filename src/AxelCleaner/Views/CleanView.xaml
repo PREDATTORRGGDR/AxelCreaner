@@ -55,10 +55,16 @@
                              Minimum="0" Maximum="100" Value="{Binding Progress, Mode=OneWay}"
                              Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
 
-                <!-- result banner: keeps the outcome on screen after the dialog closes -->
+                <!-- result banner: keeps the outcome on screen once the overlay closes.
+                     Tooltip carries the full breakdown, since we no longer pop a modal. -->
                 <Border Grid.Row="1" Margin="0,18,0,0" Padding="14,10" CornerRadius="12"
                         Background="#1AB4EE5B" BorderBrush="#40B4EE5B" BorderThickness="1"
                         Visibility="{Binding LastReport, Converter={StaticResource TextToVis}}">
+                    <Border.ToolTip>
+                        <TextBlock Text="{Binding LastReportDetails}" MaxWidth="520"
+                                   FontFamily="{StaticResource MonoFont}" FontSize="11.5"
+                                   TextWrapping="Wrap" />
+                    </Border.ToolTip>
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE930;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
                                    FontSize="13" Foreground="{StaticResource Accent}" VerticalAlignment="Center" />

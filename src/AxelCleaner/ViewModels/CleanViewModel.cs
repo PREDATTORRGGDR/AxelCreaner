@@ -144,6 +144,10 @@ public sealed class CleanViewModel : ObservableObject
     /// <summary>Banner shown after a run, so the outcome does not vanish with the dialog.</summary>
     public string LastReport { get => _lastReport; private set => Set(ref _lastReport, value); }
 
+    private string _lastReportDetails = "";
+    /// <summary>Full multi-line breakdown, shown in the banner tooltip after a run.</summary>
+    public string LastReportDetails { get => _lastReportDetails; private set => Set(ref _lastReportDetails, value); }
+
     public string FoundText => Humanize.Bytes(FoundBytes);
     public string SelectedText => Humanize.Bytes(SelectedFoundBytes);
 
@@ -277,13 +281,8 @@ public sealed class CleanViewModel : ObservableObject
             FreedSoFar = summary.FreedBytes;
             Status = $"Освобождено {Humanize.Bytes(summary.FreedBytes)} за {Humanize.Duration(summary.Elapsed)}";
             LastReport = BuildReportLine(summary);
+            LastReportDetails = BuildReportDetails(summary);
             Cleaned?.Invoke(summary);
-
-            GlassDialog.Info("Очистка завершена",
-                summary.FreedBytes > 0
-                    ? $"На диске освободилось {Humanize.Bytes(summary.FreedBytes)}."
-                    : "Место на диске не освободилось — подробности ниже.",
-                BuildReportDetails(summary));
         }
         catch (OperationCanceledException)
         {
@@ -292,6 +291,8 @@ public sealed class CleanViewModel : ObservableObject
         }
         finally
         {
+            // Drop the overlay before anything else can steal focus: leaving it up while
+            // dialogs open is what used to strand the app behind a hidden modal window.
             IsCleaning = false;
             IsBusy = false;
             RefreshSelection();

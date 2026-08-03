@@ -29,13 +29,22 @@ public partial class GlassDialog : Window
         string title, string message, string? details,
         string confirmText, bool danger, bool showCancel)
     {
-        var owner = Application.Current?.Windows
+        // Prefer the active window, but always fall back to the main window: an ownerless
+        // modal has ShowInTaskbar=False and can end up behind other apps with no way back.
+        var app = Application.Current;
+        var owner = app?.Windows
             .OfType<Window>()
-            .FirstOrDefault(w => w.IsActive && w is not GlassDialog);
+            .FirstOrDefault(w => w.IsActive && w is not GlassDialog)
+            ?? (app?.MainWindow is { } main && main is not GlassDialog ? main : null)
+            ?? app?.Windows
+                .OfType<Window>()
+                .FirstOrDefault(w => w.IsVisible && w is not GlassDialog);
 
         var dialog = new GlassDialog
         {
             Owner = owner,
+            ShowInTaskbar = owner is null,
+            Topmost = owner is null,
             WindowStartupLocation = owner is null ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner
         };
 

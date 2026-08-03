@@ -11,16 +11,9 @@
 
 <br>
 
-### [⬇️ Скачать Axel Cleaner.exe](https://github.com/PREDATTORRGGDR/AxelCreaner/releases/latest/download/AxelCleaner.exe)
-
-**Один файл · 60 МБ · ничего устанавливать не нужно**
-
-<br>
-
 ![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=for-the-badge&logo=windows&logoColor=white)
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
-![Версия 2.0](https://img.shields.io/badge/версия-2.0-B4EE5B?style=for-the-badge)
-[![Загрузки](https://img.shields.io/github/downloads/PREDATTORRGGDR/AxelCreaner/total?style=for-the-badge&color=F3C63A&label=скачиваний)](https://github.com/PREDATTORRGGDR/AxelCreaner/releases)
+![Версия 2.0.1](https://img.shields.io/badge/версия-2.0.1-B4EE5B?style=for-the-badge)
 
 </div>
 
@@ -165,8 +158,9 @@ Discord/Spotify/Teams/Steam, шейдеры DirectX и NVIDIA, кэши npm/NuGe
 
 ## Запуск
 
-Скачайте [Axel Cleaner.exe](https://github.com/PREDATTORRGGDR/AxelCreaner/releases/latest/download/AxelCleaner.exe)
-и запустите. .NET встроен в файл, устанавливать ничего не нужно.
+Соберите `AxelCleaner.exe` из исходников (`dotnet publish src/AxelCleaner -c Release -r win-x64
+--self-contained -p:PublishSingleFile=true`) и запустите. .NET встроен в файл, устанавливать
+ничего не нужно.
 
 Нужны права администратора: без них недоступны чтение MFT, системные папки, службы
 и `HKLM`. Программа запустится и без них, но в ограниченном режиме — об этом написано
